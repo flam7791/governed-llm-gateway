@@ -104,7 +104,10 @@ llmgw report --config gateway.json --month 2026-10 --csv chargeback.csv
 ```
 
 The report shows requests, tokens, cost, cache hits, masked values and refusals by team and
-model, against each team's budget: the basis for internal chargeback.
+model, against each team's budget: the basis for internal chargeback. Twelve monthly CSVs are
+also the measured consumption line of an AI cost benchmark:
+[ai-cost-benchmark](https://github.com/flam7791/ai-cost-benchmark) imports them with
+`aibench import-gateway`.
 
 Without an Anthropic key, calls to Claude fail cleanly and the gateway falls back to the next
 allowed model. Every answer says so in its route reason. A request for a local model never falls
