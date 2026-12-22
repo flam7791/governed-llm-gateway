@@ -3,6 +3,18 @@
 All notable changes. Versions follow [semantic versioning](https://semver.org): a new minor
 version adds features without breaking existing configurations.
 
+## 0.5.2
+
+- **Fixed (personal data):** phone formats that reached external models unmasked: international
+  numbers with a bracketed part (`+33 (0)1 ...`, `+44 (20) ...`, `+1 (212) ...`), numbers starting
+  0033, Italian and Spanish mobiles without a country code, `030/1234567` and `212-555-0100`.
+  IBANs in lower case and email addresses with an apostrophe are masked whole.
+- **Fixed:** masking 100 KB of text such as `a.a.a.a` took about ten seconds; the email pattern is
+  now bounded.
+- Two labelled masking sets, 26 texts each, run in CI (`evals/run_pii.py`). On the held-out one,
+  0.5.1 masked 4 of 12 phone numbers and 0.5.2 masks 12, with no ordinary number masked.
+- `aief check --strict` in CI. A team on `local_if_pii` may see more requests stay local.
+
 ## 0.5.1
 
 - Judged-routing run with Mistral's Ministral 3 8B as the judge (laptop CPU, the same recorded

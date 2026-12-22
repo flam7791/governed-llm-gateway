@@ -29,6 +29,8 @@ jobs:
           ruff format --check .
       - name: Tests (offline, no API key or local model needed)
         run: pytest
+      - name: Personal-data masking (gate, including a held-out set)
+        run: python evals/run_pii.py
       - name: Dependency vulnerability scan (the project's own dependencies)
         run: pip install pip-audit && pip-audit .
       - name: Replay the recorded routing evaluation
@@ -62,3 +64,15 @@ jobs:
       - name: Container logs
         if: always()
         run: docker logs gw
+
+  standards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Engineering standards (ai-engineering-framework)
+        run: |
+          pip install "git+https://github.com/flam7791/ai-engineering-framework@v0.3.0"
+          aief check --strict .

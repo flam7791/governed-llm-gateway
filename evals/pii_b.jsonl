@@ -1,0 +1,26 @@
+{"id": "B01", "kind": "phone", "text": "Ruf mich an: +49 (0) 30 12345678", "must_not_survive": "12345678"}
+{"id": "B02", "kind": "phone", "text": "Chiamami al 333 7654321 domani", "must_not_survive": "7654321"}
+{"id": "B03", "kind": "phone", "text": "Contacto: 91 234 56 78 (oficina)", "must_not_survive": "234 56 78"}
+{"id": "B04", "kind": "phone", "text": "My mobile number is 07700 900123", "must_not_survive": "900123"}
+{"id": "B05", "kind": "phone", "text": "Genève +41 (0)22 123 45 67", "must_not_survive": "123 45 67"}
+{"id": "B06", "kind": "phone", "text": "Telefono 02 1234 5678", "must_not_survive": "1234 5678"}
+{"id": "B07", "kind": "phone", "text": "Dial (415) 555-0132 for the desk", "must_not_survive": "555-0132"}
+{"id": "B08", "kind": "phone", "text": "WhatsApp 698 765 432", "must_not_survive": "765 432"}
+{"id": "B09", "kind": "phone", "text": "Tél. : 01.23.45.67.89", "must_not_survive": "23.45.67"}
+{"id": "B10", "kind": "phone", "text": "Bel 020/1234567 voor vragen", "must_not_survive": "1234567"}
+{"id": "B11", "kind": "phone", "text": "reach me: +351 912 345 678", "must_not_survive": "912 345"}
+{"id": "B12", "kind": "phone", "text": "Numero di telefono 3389876543", "must_not_survive": "3389876543"}
+{"id": "B13", "kind": "email", "text": "o'connor.anna@example.ie please", "must_not_survive": "connor"}
+{"id": "B14", "kind": "email", "text": "send to first_last@sub.example.org", "must_not_survive": "first_last"}
+{"id": "B15", "kind": "iban", "text": "it60 x054 2811 1010 0000 0123 456 è il conto", "must_not_survive": "0123 456"}
+{"id": "B16", "kind": "iban", "text": "DE89 3704 0044 0532 0130 00", "must_not_survive": "0532"}
+{"id": "B17", "kind": "card", "text": "5555 5555 5555 4444 expires soon", "must_not_survive": "5555 4444"}
+{"id": "B18", "kind": "ordinary", "text": "Exports reached 698 765 432 dollars."}
+{"id": "B19", "kind": "ordinary", "text": "Population: 331 900 000 in 2021."}
+{"id": "B20", "kind": "ordinary", "text": "Case 020/2026 was filed on 12/05/2026."}
+{"id": "B21", "kind": "ordinary", "text": "Order 3389876543 shipped on 2026-12-01."}
+{"id": "B22", "kind": "ordinary", "text": "The (2020) edition has 415 pages."}
+{"id": "B23", "kind": "ordinary", "text": "Series A.B.123.456.789 was revised."}
+{"id": "B24", "kind": "ordinary", "text": "IP address 192.168.100.200 is internal."}
+{"id": "B25", "kind": "ordinary", "text": "Rates: 0.45, 0.4875 and 0.512345."}
+{"id": "B26", "kind": "ordinary", "text": "Call volume rose from 1 200 to 3 400 a day."}

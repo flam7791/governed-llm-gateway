@@ -1,0 +1,45 @@
+{
+  "a": {
+    "personal_data_masked": {
+      "phone": "2/12",
+      "email": "2/2",
+      "iban": "1/2",
+      "card": "1/1"
+    },
+    "missed": [
+      "A01 Call me on +33 (0)1 23 45 67 89.",
+      "A02 Rome office: (06) 1234 5678",
+      "A03 Il mio cellulare: 347 1234567",
+      "A04 Mi móvil es 612 345 678, llámame.",
+      "A05 Tel +1 (212) 555-0100",
+      "A06 London +44 (20) 7946 0958",
+      "A08 Büro: 030/1234567",
+      "A10 Phone 212-555-0142 after six",
+      "A11 Téléphone 0033 1 23 45 67 89",
+      "A12 Cell. 3471234567",
+      "A15 iban gb82 west 1234 5698 7654 32"
+    ],
+    "false_alarms": [],
+    "not_restored": []
+  },
+  "b": {
+    "personal_data_masked": {
+      "phone": "4/12",
+      "email": "2/2",
+      "iban": "2/2",
+      "card": "1/1"
+    },
+    "missed": [
+      "B01 Ruf mich an: +49 (0) 30 12345678",
+      "B02 Chiamami al 333 7654321 domani",
+      "B03 Contacto: 91 234 56 78 (oficina)",
+      "B05 Genève +41 (0)22 123 45 67",
+      "B07 Dial (415) 555-0132 for the desk",
+      "B08 WhatsApp 698 765 432",
+      "B10 Bel 020/1234567 voor vragen",
+      "B12 Numero di telefono 3389876543"
+    ],
+    "false_alarms": [],
+    "not_restored": []
+  }
+}

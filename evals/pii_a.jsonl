@@ -1,0 +1,26 @@
+{"id": "A01", "kind": "phone", "text": "Call me on +33 (0)1 23 45 67 89.", "must_not_survive": "23 45 67 89"}
+{"id": "A02", "kind": "phone", "text": "Rome office: (06) 1234 5678", "must_not_survive": "1234 5678"}
+{"id": "A03", "kind": "phone", "text": "Il mio cellulare: 347 1234567", "must_not_survive": "1234567"}
+{"id": "A04", "kind": "phone", "text": "Mi móvil es 612 345 678, llámame.", "must_not_survive": "345 678"}
+{"id": "A05", "kind": "phone", "text": "Tel +1 (212) 555-0100", "must_not_survive": "555-0100"}
+{"id": "A06", "kind": "phone", "text": "London +44 (20) 7946 0958", "must_not_survive": "7946 0958"}
+{"id": "A07", "kind": "phone", "text": "Appelez le 06 12 34 56 78.", "must_not_survive": "12 34 56 78"}
+{"id": "A08", "kind": "phone", "text": "Büro: 030/1234567", "must_not_survive": "1234567"}
+{"id": "A09", "kind": "phone", "text": "+39 347 123 4567 is my number", "must_not_survive": "123 4567"}
+{"id": "A10", "kind": "phone", "text": "Phone 212-555-0142 after six", "must_not_survive": "555-0142"}
+{"id": "A11", "kind": "phone", "text": "Téléphone 0033 1 23 45 67 89", "must_not_survive": "23 45 67 89"}
+{"id": "A12", "kind": "phone", "text": "Cell. 3471234567", "must_not_survive": "3471234567"}
+{"id": "A13", "kind": "email", "text": "Write to j.o'neill@example.com", "must_not_survive": "j.o'neill"}
+{"id": "A14", "kind": "email", "text": "MARIE.DUPONT@EXAMPLE.ORG asked", "must_not_survive": "DUPONT"}
+{"id": "A15", "kind": "iban", "text": "iban gb82 west 1234 5698 7654 32", "must_not_survive": "5698"}
+{"id": "A16", "kind": "iban", "text": "GB82WEST12345698765432 for the refund", "must_not_survive": "WEST1234"}
+{"id": "A17", "kind": "card", "text": "Card 4111-1111-1111-1111", "must_not_survive": "1111-1111"}
+{"id": "A18", "kind": "ordinary", "text": "Turnover was 612 345 678 EUR last year."}
+{"id": "A19", "kind": "ordinary", "text": "The dataset has 347 100 200 rows."}
+{"id": "A20", "kind": "ordinary", "text": "Invoice 2026-004512 of 14/03/2026."}
+{"id": "A21", "kind": "ordinary", "text": "Between 01/02/2026 and 28/02/2026 we had 1200 calls."}
+{"id": "A22", "kind": "ordinary", "text": "Meeting (09) moved to room 1234."}
+{"id": "A23", "kind": "ordinary", "text": "Ticket 3471234567 is closed."}
+{"id": "A24", "kind": "ordinary", "text": "Version 10.2.14 replaced 9.8.1."}
+{"id": "A25", "kind": "ordinary", "text": "ISBN 978-3-16-148410-0"}
+{"id": "A26", "kind": "ordinary", "text": "Budget: 1 250 000 in 2026, 1 310 000 in 2027."}

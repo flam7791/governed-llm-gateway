@@ -319,7 +319,10 @@ Without an endpoint, tracing is off and costs nothing.
   text**. It can be shared with finance.
 - Personal-data detection covers emails, phone numbers, IBANs (checksum-validated) and card
   numbers (Luhn-validated). **Names and addresses are not detected**: teams handling them
-  should use `local_only` or `local_if_pii`, or add a named-entity model (roadmap).
+  should use `local_only` or `local_if_pii`, or add a named-entity model (roadmap). Measured on
+  26 texts written before the patterns were last changed and scored once
+  ([set](evals/pii_b.jsonl)): 12 of 12 phone numbers masked (0.5.1: 4 of 12), all emails, IBANs
+  and cards, and none of 9 ordinary numbers. A small, author-written set: test your own formats.
 - The cache is scoped per team, stores masked text, and is used only at temperature 0.
 - Budget checks use a pre-call estimate (about 4 characters per token for input, plus the
   maximum output). Actual cost is recorded after the call.

@@ -6,9 +6,11 @@ always gets the same placeholder within a request, so the model can still reason
 ("reply to [EMAIL_1]"). Placeholders in the model's answer are restored before it is returned,
 so the user sees real values and the external model never does.
 
-Limits, stated plainly: names, addresses and free-text identifiers are not detected by
-patterns. Teams handling that kind of data should use the local_only or local_if_pii policy,
-or add a named-entity model here.
+Limits, stated plainly: names, addresses and free-text identifiers are not detected by patterns,
+and a national number written like an amount ("612 345 678") is recognised only after a word such
+as "tel" or "call". evals/run_pii.py measures what is found and what is missed. Teams handling
+that kind of data should use the local_only or local_if_pii policy, or add a named-entity model
+here.
 """
 
 from __future__ import annotations
@@ -16,9 +18,28 @@ from __future__ import annotations
 import re
 from collections import Counter
 
-EMAIL = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
-PHONE = re.compile(r"(?<![\w+])(?:\+\d{1,3}[\s.-]?|0)\d(?:[\s.-]?\d{2,4}){2,5}(?![\w])")
-IBAN = re.compile(r"\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,7}(?:\s?[A-Z0-9]{1,4})?\b")
+# Bounded lengths (RFC 5321) keep the search linear on long text such as "a.a.a.a...".
+EMAIL = re.compile(r"\b[A-Za-z0-9._%+'-]{1,64}@[A-Za-z0-9.-]{1,255}\.[A-Za-z]{2,63}\b")
+_END = r"(?!\w)"
+# Shapes that are phone numbers wherever they appear.
+PHONE = re.compile(
+    r"(?<![\w+])(?:"
+    # international: +33 1 23.., +33 (0)1 23.., +44 (20) 7946.., 0033 1 23..
+    r"(?:\+|00)\d{1,3}[\s.-]?(?:\(\d{1,4}\)[\s.-]?)?\d{1,4}(?:[\s.-]?\d{2,8}){1,5}"
+    r"|0\d(?:[\s.-]?\d{2,4}){2,5}"  # national with a leading 0: 06 12 34 56 78
+    r"|0\d{1,4}/\d{5,9}"  # 030/1234567
+    r"|3\d{2}[\s.-]\d{6,7}"  # Italian mobile: 347 1234567
+    r"|\d{3}[.-]\d{3}[.-]\d{4}"  # 212-555-0100
+    r")" + _END + r"|(?<![\w+])\(\d{2,5}\)[\s.-]?\d{3,4}[\s.-]?\d{3,4}" + _END
+)
+# Nine or ten digits, plain or in groups, may as well be an amount or an order number: they
+# are taken for a phone number only just after a word that says so.
+PHONE_AFTER_CUE = re.compile(
+    r"(?i:\b(?:tel|t[eé]l[eéè]ph\w*|telefon\w*|tel[eé]fon\w*|phone|mobile|m[oó]vil|cell\w*|cel|"
+    r"portable|handy|whatsapp|call|dial|ring|contacto)\b)[^\d\n]{0,25}"
+    r"(?P<number>\d{2,4}(?:[\s.-]?\d{2,4}){2,4})" + _END + r"(?!\s?(?:%|€|\$|EUR|USD|GBP))"
+)
+IBAN = re.compile(r"\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,7}(?:\s?[A-Z0-9]{1,4})?\b", re.I)
 CARD = re.compile(r"(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)")
 
 
@@ -27,7 +48,7 @@ def _digits(text: str) -> str:
 
 
 def iban_valid(candidate: str) -> bool:
-    value = candidate.replace(" ", "")
+    value = candidate.replace(" ", "").upper()
     if not 15 <= len(value) <= 34:
         return False
     rearranged = value[4:] + value[:4]
@@ -55,6 +76,7 @@ DETECTORS = (
     ("CARD", CARD, luhn_valid),
     ("EMAIL", EMAIL, lambda s: True),
     ("PHONE", PHONE, lambda s: 8 <= len(_digits(s)) <= 15),
+    ("PHONE", PHONE_AFTER_CUE, lambda s: 9 <= len(_digits(s)) <= 10),
 )
 
 
@@ -75,8 +97,12 @@ class Masker:
         for kind, pattern, is_valid in DETECTORS:
 
             def replace(match, kind=kind, is_valid=is_valid):
-                value = match.group(0)
-                return self._placeholder(kind, value) if is_valid(value) else value
+                group = "number" if "number" in match.re.groupindex else 0
+                value = match.group(group)
+                if not is_valid(value):
+                    return match.group(0)
+                before = match.group(0)[: match.start(group) - match.start()]
+                return before + self._placeholder(kind, value)
 
             text = pattern.sub(replace, text)
         return text

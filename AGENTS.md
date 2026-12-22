@@ -13,6 +13,7 @@ traces.
 pip install -e ".[dev]"
 ruff check . && ruff format --check .
 pytest                                                    # offline, no key, no local model
+python evals/run_pii.py                                   # personal-data masking gates
 cp gateway.example.json gateway.json
 llmgw eval evals/tasks.jsonl --config gateway.json --recordings evals/recordings --offline
 ```
@@ -46,6 +47,8 @@ llmgw eval evals/tasks.jsonl --config gateway.json --recordings evals/recordings
 
 - Routing changes are measured on `evals/tasks.jsonl`; report agreement and cost from the
   evaluation output, never from expectation.
+- A phone, email or IBAN format that got through goes into a new masking set before the pattern
+  changes; do not add it to `evals/pii_b.jsonl`.
 - A change to a model, prompt or route makes recordings stale: re-record, never edit them.
 - Record every change in `CHANGELOG.md`; a design change goes in `docs/design-decisions.md`.
 - Examples use fictional teams. Commits carry no AI co-author trailers.

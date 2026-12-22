@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 from llmgw.pii import Masker, contains_pii, iban_valid, luhn_valid
@@ -41,6 +43,34 @@ def test_same_value_gets_the_same_placeholder_across_messages():
 )
 def test_ordinary_numbers_are_left_alone(text):
     assert not contains_pii([{"role": "user", "content": text}])
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Call me on +33 (0)1 23 45 67 89.",
+        "Il mio cellulare: 347 1234567",
+        "Tel +1 (212) 555-0100",
+        "Mi m\u00f3vil es 612 345 678.",
+        "iban gb82 west 1234 5698 7654 32",
+    ],
+)
+def test_national_and_bracketed_formats_are_masked_whole_and_restored(text):
+    masker = Masker()
+    masked = masker.mask(text)
+    assert masker.total == 1 and not any(ch.isdigit() for ch in masked.split("[")[0])
+    assert masker.restore(masked) == text
+
+
+def test_an_amount_is_not_a_phone_number():
+    assert not contains_pii([{"role": "user", "content": "Turnover was 612 345 678 EUR."}])
+
+
+def test_masking_stays_fast_on_long_repetitive_text():
+    start = time.perf_counter()
+    for text in ("a." * 50_000, "tel " * 25_000, "12 " * 30_000):
+        Masker().mask(text)
+    assert time.perf_counter() - start < 3
 
 
 def test_validators():
