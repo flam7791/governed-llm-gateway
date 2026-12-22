@@ -2,6 +2,7 @@
 
 from fastapi.testclient import TestClient
 
+from llmgw import __version__
 from llmgw.api import create_app
 
 from .conftest import make_gateway
@@ -82,4 +83,4 @@ def test_models_and_usage_endpoints(tmp_path):
     )
     usage = c.get("/v1/usage", headers=AUTH).json()
     assert usage["team"] == "research" and usage["spent_usd"] > 0
-    assert c.get("/healthz").json() == {"status": "ok", "version": "0.4.1"}
+    assert c.get("/healthz").json() == {"status": "ok", "version": __version__}

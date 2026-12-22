@@ -3,6 +3,12 @@
 All notable changes. Versions follow [semantic versioning](https://semver.org): a new minor
 version adds features without breaking existing configurations.
 
+## 0.5.3
+
+- **Fixed:** `/healthz` and the API description report the released version. Versions 0.5.0 to 0.5.2
+  said 0.4.1. A test now compares it with the project file.
+- No other change.
+
 ## 0.5.2
 
 - **Fixed (personal data):** phone formats that reached external models unmasked: international
