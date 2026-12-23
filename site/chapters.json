@@ -1,0 +1,67 @@
+{
+ "_about": "The order in which the board reads the tools, which is also the order in which the data moves.",
+ "site": "https://flam7791.github.io",
+ "board": "governed-ai-platform",
+ "chapters": [
+  {
+   "n": 1,
+   "tool": "gateway",
+   "repo": "governed-llm-gateway",
+   "question": "What do the models cost, and what leaves the building?",
+   "takes": "every November task from the usage log",
+   "gives": "requests and cost per use case, to chapters 2 and 3",
+   "short": "Cost",
+   "rail": "What does it cost?"
+  },
+  {
+   "n": 2,
+   "tool": "tracker",
+   "repo": "ai-adoption-tracker",
+   "question": "Do people use it?",
+   "takes": "the usage log and the gateway's bill",
+   "gives": "a recommendation per use case, to the board page",
+   "short": "Use",
+   "rail": "Do people use it?"
+  },
+  {
+   "n": 3,
+   "tool": "value",
+   "repo": "ai-value-realisation",
+   "question": "Is it worth it?",
+   "takes": "task volumes from the usage log and run costs from the gateway's bill",
+   "gives": "value measured against a control group, to chapter 6 and the board page",
+   "short": "Worth",
+   "rail": "Is it worth it?"
+  },
+  {
+   "n": 4,
+   "tool": "act",
+   "repo": "ai-act-readiness",
+   "question": "Is it allowed?",
+   "takes": "the same eight use cases, screened against the EU AI Act",
+   "gives": "a proposed category, compared with chapter 5",
+   "short": "Law",
+   "rail": "Is it allowed?"
+  },
+  {
+   "n": 5,
+   "tool": "tower",
+   "repo": "bank-agent-control-tower",
+   "question": "Is it under control?",
+   "takes": "the same eight systems, with their owners, tools, providers and evidence",
+   "gives": "serious control gaps, to chapter 6 and the board page",
+   "short": "Control",
+   "rail": "Is it under control?"
+  },
+  {
+   "n": 6,
+   "tool": "policy",
+   "repo": "policy-controls-lifecycle",
+   "question": "Do our own rules work?",
+   "takes": "the November control tests, read off the results of chapters 1, 3, 4 and 5",
+   "gives": "decisions for the governance council",
+   "short": "Rules",
+   "rail": "Do our rules work?"
+  }
+ ]
+}

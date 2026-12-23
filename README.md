@@ -2,24 +2,17 @@
 
 [![CI](https://github.com/flam7791/governed-llm-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/flam7791/governed-llm-gateway/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 
-A small internal **LLM gateway**: one governed entry point for every model call in an
-organisation. Applications call the gateway instead of calling models directly, and the gateway:
+**One controlled door for every AI model call: who may send what where, and what it costs.**
 
-- **routes** each request to the cheapest model that is good enough: a local open-weight model,
-  a fast commercial model or a strong one (Claude, Azure OpenAI, Mistral AI, or a mix);
-- **protects data**: personal data is masked before it leaves, or the request stays on a local
-  model, according to each team's policy;
-- **controls cost**: per-team monthly budgets, blocking or degrading to a cheaper model, response
-  caching, and chargeback reports by team and model;
-- **explains itself**: every answer says which model answered, why, and what it cost;
-- **speaks the OpenAI format** (chat and embeddings), so existing SDKs and tools work by changing
-  a base URL and a key;
-- **can be operated**: Prometheus metrics, one JSON log line per request, a health check, and a
-  container image; secrets come from the environment, never from files.
+**[Try it in your browser](https://flam7791.github.io/governed-llm-gateway/)**, nothing to install. Chapter 1 of 6 of the [Northwind story](https://github.com/flam7791/governed-ai-platform/tree/main/northwind): one fictional group, eight AI uses, six tools.
 
-> Independent project. Model names and prices in the example configuration are placeholders to
-> adjust; the local model runs through [Ollama](https://ollama.com) or any OpenAI-compatible
-> server.
+**The problem.** Teams connect to AI models one by one. Nobody can say what it costs in total, which data went to which provider, or how to switch.
+
+[![The demo page: a prompt with a phone number, email and IBAN, and the masked version the model receives](docs/img/demo.png)](https://flam7791.github.io/governed-llm-gateway/)
+
+**The result.** Each request goes to the lowest-cost suitable model, personal data is masked or kept inside, budgets are enforced and every call is on one bill. In the example, 3,245 calls cost €17 in a month and 2,724 phone numbers and IBANs were masked before leaving.
+
+> Independent project. The organisations in the examples are fictional.
 
 > **Part of a portfolio.** Implements platform component [C1][aief-c1] (with [P7][aief-p7] for its
 > optional judged router) of the [AI engineering framework][aief], at its *Industrialise* stage.

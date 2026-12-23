@@ -22,3 +22,5 @@ out/
 .idea/
 .DS_Store
 Thumbs.db
+_site/
+!examples/northwind/gateway.json

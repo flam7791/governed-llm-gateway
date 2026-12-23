@@ -1,0 +1,104 @@
+{
+  "db_path": "gateway.db",
+  "cache_ttl_seconds": 86400,
+  "max_output_tokens": 4000,
+  "models": [
+    {
+      "alias": "local",
+      "provider": "openai_compatible",
+      "model": "llama3.1:8b",
+      "base_url": "http://localhost:11434/v1",
+      "tier": "local",
+      "price_input": 0.0,
+      "price_output": 0.0,
+      "external": false
+    },
+    {
+      "alias": "claude-fast",
+      "provider": "anthropic",
+      "model": "claude-haiku-4-5-20251001",
+      "tier": "fast",
+      "price_input": 1.0,
+      "price_output": 5.0,
+      "external": true
+    },
+    {
+      "alias": "claude-strong",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5",
+      "tier": "strong",
+      "price_input": 2.0,
+      "price_output": 10.0,
+      "external": true
+    },
+    {
+      "alias": "local-embed",
+      "provider": "openai_compatible",
+      "model": "nomic-embed-text",
+      "base_url": "http://localhost:11434/v1",
+      "kind": "embedding",
+      "tier": "embedding",
+      "price_input": 0.0,
+      "price_output": 0.0,
+      "external": false
+    }
+  ],
+  "tier_models": {
+    "local": "local",
+    "fast": "claude-fast",
+    "strong": "claude-strong"
+  },
+  "fallback_order": [
+    "claude-strong",
+    "claude-fast",
+    "local"
+  ],
+  "embedding_model": "local-embed",
+  "teams": [
+    {
+      "name": "customer-care",
+      "monthly_budget_usd": 60,
+      "allowed_models": [
+        "*"
+      ],
+      "data_policy": "mask_pii",
+      "on_budget_exhausted": "degrade"
+    },
+    {
+      "name": "claims",
+      "monthly_budget_usd": 40,
+      "allowed_models": [
+        "*"
+      ],
+      "data_policy": "local_if_pii",
+      "on_budget_exhausted": "degrade"
+    },
+    {
+      "name": "service-desk",
+      "monthly_budget_usd": 40,
+      "allowed_models": [
+        "*"
+      ],
+      "data_policy": "local_only",
+      "on_budget_exhausted": "degrade"
+    },
+    {
+      "name": "payments",
+      "monthly_budget_usd": 90,
+      "allowed_models": [
+        "*"
+      ],
+      "data_policy": "mask_pii",
+      "on_budget_exhausted": "degrade"
+    },
+    {
+      "name": "executive-office",
+      "monthly_budget_usd": 30,
+      "allowed_models": [
+        "*"
+      ],
+      "data_policy": "mask_pii",
+      "on_budget_exhausted": "degrade"
+    }
+  ]
+}

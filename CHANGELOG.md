@@ -3,6 +3,13 @@
 All notable changes. Versions follow [semantic versioning](https://semver.org): a new minor
 version adds features without breaking existing configurations.
 
+## 0.6.0
+
+- **Added:** a [demo page](https://flam7791.github.io/governed-llm-gateway/) that runs this repository's own code in the browser. CI tries every option of every control.
+- **Added:** `examples/northwind`, this tool's chapter in a [story shared by six tools](https://github.com/flam7791/governed-ai-platform/tree/main/northwind), each using what the others produced.
+- **Changed inside, same results:** the longest functions are split into named steps. The existing tests are unchanged and pass. CI now checks style, types and a complexity limit.
+- README: the same short opening as every other project here: the problem, a picture, the result.
+
 ## 0.5.3
 
 - **Fixed:** `/healthz` and the API description report the released version. Versions 0.5.0 to 0.5.2
