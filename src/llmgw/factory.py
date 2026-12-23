@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from typing import Any
 
 from .config import GatewayConfig, ModelSpec
 from .gateway import Gateway
@@ -49,16 +50,17 @@ def entra_token_provider():  # pragma: no cover - needs Azure credentials
     return get_bearer_token_provider(DefaultAzureCredential(), scope)
 
 
-def _azure(spec: ModelSpec, token_provider_factory):
+def _azure(spec: ModelSpec, token_provider_factory) -> Provider:
+    base_url = spec.base_url or ""  # GatewayConfig.validate refuses Azure without one
     if spec.auth == "entra_id":
         try:
-            return AzureOpenAIProvider(spec.base_url, token_provider=token_provider_factory())
+            return AzureOpenAIProvider(base_url, token_provider=token_provider_factory())
         except ImportError:
             return UnavailableProvider('Entra ID auth needs azure-identity: pip install ".[azure]"')
     key_env = spec.api_key_env or "AZURE_OPENAI_API_KEY"
     if not os.environ.get(key_env):
         return UnavailableProvider(f"{key_env} is not set")
-    return AzureOpenAIProvider(spec.base_url, api_key=os.environ[key_env])
+    return AzureOpenAIProvider(base_url, api_key=os.environ[key_env])
 
 
 def _mistral(spec: ModelSpec):
@@ -77,7 +79,7 @@ def build_providers(
     providers: dict[str, Provider] = {}
     anthropic = None
     for alias, spec in config.models.items():
-        inner: Provider | None
+        inner: Any
         if offline:
             inner = None
         elif spec.provider == "anthropic":

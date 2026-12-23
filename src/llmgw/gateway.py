@@ -28,7 +28,7 @@ from dataclasses import asdict, dataclass, field
 from opentelemetry import trace
 from opentelemetry.trace import SpanKind, Status, StatusCode
 
-from .config import GatewayConfig, TeamPolicy, hash_key
+from .config import GatewayConfig, ModelSpec, TeamPolicy, hash_key
 from .ledger import Ledger, UsageEntry, month_of
 from .pii import Masker, contains_pii
 from .providers import Provider, ProviderError
@@ -212,11 +212,11 @@ class Gateway:
         into "complex" can raise the cost of its own answer, never change where it may go.
         """
         settings = self.config.router
-        if settings.mode != "judged" or req.model not in ("auto", "", None):
+        alias = settings.judge_model
+        if settings.mode != "judged" or alias is None or req.model not in ("auto", "", None):
             return None
         if team.data_policy == "local_only":
             return None  # every route is local anyway: a judgment would change nothing
-        alias = settings.judge_model
         spec = self.config.models[alias]
         with tracer.start_as_current_span(f"judge {spec.model}", kind=SpanKind.CLIENT) as call:
             try:
@@ -403,8 +403,8 @@ class Gateway:
             )
             return self._embed(team, req)
 
-    def _embed(self, team: TeamPolicy, req: EmbeddingRequest) -> EmbeddingResult:
-        request_id = uuid.uuid4().hex[:12]
+    def _embedding_model(self, req: EmbeddingRequest) -> tuple[str, ModelSpec]:
+        """Check the request and return the alias and the model that will serve it."""
         texts = req.texts
         if not texts or not all(isinstance(t, str) and t.strip() for t in texts):
             raise BadRequest("input must be a non-empty string or list of non-empty strings.")
@@ -412,24 +412,34 @@ class Gateway:
             raise BadRequest(f"At most {MAX_EMBEDDING_INPUTS} inputs per request.")
         if any(len(t) > MAX_EMBEDDING_CHARS for t in texts):
             raise BadRequest(f"Each input must be at most {MAX_EMBEDDING_CHARS} characters.")
-
-        alias = req.model if req.model not in ("auto", "", None) else self.config.embedding_model
+        alias = self.config.embedding_model if req.model in ("auto", "", None) else req.model
         spec = self.config.models.get(alias or "")
-        if spec is None or spec.kind != "embedding":
+        if alias is None or spec is None or spec.kind != "embedding":
             raise BadRequest(f"'{alias}' is not an embedding model.")
-        reason = f"embedding model {alias}"
+        return alias, spec
 
-        refusal = None
+    @staticmethod
+    def _embedding_refusal(
+        team: TeamPolicy, alias: str, spec: ModelSpec, texts: list[str]
+    ) -> str | None:
+        """Why this team may not send these texts to this model, if it may not."""
         if not team.may_use(alias):
-            refusal = f"Model {alias} is not allowed for team '{team.name}'."
-        elif spec.external and team.data_policy == "local_only":
-            refusal = f"Team '{team.name}' keeps all data local; {alias} is external."
-        elif (
-            spec.external
-            and team.data_policy == "local_if_pii"
-            and contains_pii([{"role": "user", "content": t} for t in texts])
-        ):
-            refusal = f"Personal data detected; {alias} is external, so it was not sent."
+            return f"Model {alias} is not allowed for team '{team.name}'."
+        if not spec.external:
+            return None
+        if team.data_policy == "local_only":
+            return f"Team '{team.name}' keeps all data local; {alias} is external."
+        messages = [{"role": "user", "content": t} for t in texts]
+        if team.data_policy == "local_if_pii" and contains_pii(messages):
+            return f"Personal data detected; {alias} is external, so it was not sent."
+        return None
+
+    def _embed(self, team: TeamPolicy, req: EmbeddingRequest) -> EmbeddingResult:
+        request_id = uuid.uuid4().hex[:12]
+        texts = req.texts
+        alias, spec = self._embedding_model(req)
+        reason = f"embedding model {alias}"
+        refusal = self._embedding_refusal(team, alias, spec, texts)
         if refusal:
             self._record(team, request_id, alias, refusal, "blocked_policy")
             raise PolicyRefused(refusal)
@@ -448,7 +458,7 @@ class Gateway:
             raise BudgetExceeded(message)
 
         try:
-            result = self.providers[alias].embed(spec.model, texts)
+            result = self.providers[alias].embed(spec.model, texts)  # type: ignore[attr-defined]
         except ProviderError as exc:
             message = f"{alias} failed ({exc}); embeddings do not fall back to another model."
             self._record(team, request_id, alias, message, "provider_error")

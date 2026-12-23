@@ -119,6 +119,32 @@ def _allowed(alias: str, team: TeamPolicy, config: GatewayConfig, local_only: bo
     return team.may_use(alias) and not (local_only and spec.external)
 
 
+def _data_policy(team: TeamPolicy, has_pii: bool) -> tuple[bool, str]:
+    """Whether this request must stay on local models, and the note that says why."""
+    if team.data_policy == "local_only":
+        return True, "team policy keeps all data local; "
+    if team.data_policy == "local_if_pii" and has_pii:
+        return True, "personal data detected, so kept on a local model; "
+    return False, ""
+
+
+def _auto(
+    messages: list[dict], config: GatewayConfig, judgment: Judgment | None
+) -> tuple[str, str, list[str]]:
+    """The level of an auto request, why, and the signals found."""
+    level, signals = complexity(messages)
+    why = f"auto: {level} request" + (f" ({'; '.join(signals)})" if signals else "")
+    if judgment is not None and judgment.level in LEVELS:
+        level = judgment.level
+        why = (
+            f"auto: {level} request (judged by {config.router.judge_model}, "
+            f"confidence {judgment.confidence:.2f})"
+        )
+    elif judgment is not None:
+        why = f"{why}; {judgment.note}"
+    return level, why, signals
+
+
 def decide(
     requested: str,
     messages: list[dict],
@@ -127,16 +153,9 @@ def decide(
     has_pii: bool,
     judgment: Judgment | None = None,
 ) -> RouteDecision:
-    local_only = team.data_policy == "local_only" or (
-        team.data_policy == "local_if_pii" and has_pii
-    )
-    policy_note = ""
-    if team.data_policy == "local_only":
-        policy_note = "team policy keeps all data local; "
-    elif local_only:
-        policy_note = "personal data detected, so kept on a local model; "
-
-    level, signals = None, []
+    local_only, policy_note = _data_policy(team, has_pii)
+    level: str | None = None
+    signals: list[str] = []
     if requested in config.models:
         if not config.chat_model(requested):
             raise RoutingError(f"'{requested}' is an embedding model; use /v1/embeddings.")
@@ -144,18 +163,8 @@ def decide(
     elif requested in TIERS:
         preferred, why = config.tier_models[requested], f"tier '{requested}' requested"
     elif requested in ("auto", "", None):
-        level, signals = complexity(messages)
-        why = f"auto: {level} request" + (f" ({'; '.join(signals)})" if signals else "")
-        if judgment is not None and judgment.level in LEVELS:
-            level = judgment.level
-            why = (
-                f"auto: {level} request (judged by {config.router.judge_model}, "
-                f"confidence {judgment.confidence:.2f})"
-            )
-        elif judgment is not None:
-            why = f"{why}; {judgment.note}"
-        tier = "strong" if level == "complex" else "fast"
-        preferred = config.tier_models[tier]
+        level, why, signals = _auto(messages, config, judgment)
+        preferred = config.tier_models["strong" if level == "complex" else "fast"]
     else:
         raise RoutingError(f"Unknown model '{requested}'. Use auto, a tier, or a model alias.")
 
@@ -165,13 +174,6 @@ def decide(
     usable = [a for a in order if _allowed(a, team, config, keep_local)]
     if not usable:
         raise RoutingError(f"No model allowed for team '{team.name}' under its data policy.")
-    chosen = usable[0]
-    if chosen != preferred:
-        why += f"; {preferred} not allowed, using {chosen}"
-    return RouteDecision(
-        alias=chosen,
-        reason=policy_note + why,
-        fallbacks=usable[1:],
-        complexity=level,
-        signals=signals,
-    )
+    if usable[0] != preferred:
+        why += f"; {preferred} not allowed, using {usable[0]}"
+    return RouteDecision(usable[0], policy_note + why, usable[1:], level, signals)

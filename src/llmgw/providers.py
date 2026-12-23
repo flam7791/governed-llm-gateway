@@ -264,6 +264,6 @@ class RecordingProvider:
         if self.offline or self.inner is None:
             raise ReplayMiss(f"No recording for embeddings from {self.name}/{model}.")
         self.root.mkdir(parents=True, exist_ok=True)
-        result = self.inner.embed(model, texts)
+        result = self.inner.embed(model, texts)  # type: ignore[attr-defined]
         path.write_text(json.dumps(asdict(result)), encoding="utf-8")
         return result

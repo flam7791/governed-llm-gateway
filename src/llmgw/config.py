@@ -140,32 +140,26 @@ class GatewayConfig:
 
     def validate(self) -> None:
         for spec in self.models.values():
-            if spec.provider not in PROVIDERS:
-                raise ValueError(f"model {spec.alias}: provider must be one of {PROVIDERS}")
-            if spec.kind not in KINDS:
-                raise ValueError(f"model {spec.alias}: kind must be one of {KINDS}")
-            if spec.kind == "chat" and spec.tier not in TIERS:
-                raise ValueError(f"model {spec.alias}: tier must be one of {TIERS}")
-            if spec.provider == "azure_openai" and not spec.base_url:
-                raise ValueError(f"model {spec.alias}: azure_openai needs base_url")
-            if spec.provider == "mistral" and not spec.base_url and not spec.external:
-                raise ValueError(
-                    f"model {spec.alias}: Mistral AI's public API is outside the organisation; "
-                    "set external to true, or give the base_url of a self-hosted deployment"
-                )
-            if spec.auth not in ("api_key", "entra_id"):
-                raise ValueError(f"model {spec.alias}: auth must be api_key or entra_id")
+            _check_model(spec)
         for team in self.teams.values():
-            if team.data_policy not in DATA_POLICIES:
-                raise ValueError(f"team {team.name}: data_policy must be one of {DATA_POLICIES}")
-            if team.on_budget_exhausted not in ("block", "degrade"):
-                raise ValueError(f"team {team.name}: on_budget_exhausted must be block or degrade")
+            _check_team(team)
+        self._check_routes()
+        self._check_router()
+
+    def _check_routes(self) -> None:
         for tier, alias in self.tier_models.items():
             if tier not in TIERS or not self.chat_model(alias):
                 raise ValueError(f"tier_models: {tier} -> {alias} is not a known tier and model")
         for alias in self.fallback_order:
             if not self.chat_model(alias):
                 raise ValueError(f"fallback_order: unknown chat model {alias}")
+        if self.embedding_model and (
+            self.embedding_model not in self.models
+            or self.models[self.embedding_model].kind != "embedding"
+        ):
+            raise ValueError(f"embedding_model: {self.embedding_model} is not an embedding model")
+
+    def _check_router(self) -> None:
         router = self.router
         if router.mode not in ROUTER_MODES:
             raise ValueError(f"router.mode must be one of {ROUTER_MODES}")
@@ -179,11 +173,31 @@ class GatewayConfig:
                 )
         if not 0.0 <= router.min_confidence <= 1.0:
             raise ValueError("router.min_confidence must be between 0 and 1")
-        if self.embedding_model and (
-            self.embedding_model not in self.models
-            or self.models[self.embedding_model].kind != "embedding"
-        ):
-            raise ValueError(f"embedding_model: {self.embedding_model} is not an embedding model")
+
+
+def _check_model(spec: ModelSpec) -> None:
+    if spec.provider not in PROVIDERS:
+        raise ValueError(f"model {spec.alias}: provider must be one of {PROVIDERS}")
+    if spec.kind not in KINDS:
+        raise ValueError(f"model {spec.alias}: kind must be one of {KINDS}")
+    if spec.kind == "chat" and spec.tier not in TIERS:
+        raise ValueError(f"model {spec.alias}: tier must be one of {TIERS}")
+    if spec.provider == "azure_openai" and not spec.base_url:
+        raise ValueError(f"model {spec.alias}: azure_openai needs base_url")
+    if spec.provider == "mistral" and not spec.base_url and not spec.external:
+        raise ValueError(
+            f"model {spec.alias}: Mistral AI's public API is outside the organisation; "
+            "set external to true, or give the base_url of a self-hosted deployment"
+        )
+    if spec.auth not in ("api_key", "entra_id"):
+        raise ValueError(f"model {spec.alias}: auth must be api_key or entra_id")
+
+
+def _check_team(team: TeamPolicy) -> None:
+    if team.data_policy not in DATA_POLICIES:
+        raise ValueError(f"team {team.name}: data_policy must be one of {DATA_POLICIES}")
+    if team.on_budget_exhausted not in ("block", "degrade"):
+        raise ValueError(f"team {team.name}: on_budget_exhausted must be block or degrade")
 
 
 def hash_key(api_key: str) -> str:
