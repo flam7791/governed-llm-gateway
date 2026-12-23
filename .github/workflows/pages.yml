@@ -23,6 +23,11 @@ jobs:
           python-version: "3.12"
       - name: Build the demo page, trying every option of every control
         run: python site/demo_page.py --check --out _site
+      - name: Add the picture shown when someone shares the link
+        run: |
+          cp docs/img/share.png _site/share.png
+          sed -i 's|</title>|</title>\n<meta property="og:image" content="https://flam7791.github.io/governed-llm-gateway/share.png">\n<meta name="twitter:card" content="summary_large_image">|' _site/index.html
+          grep -q 'og:image' _site/index.html
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
